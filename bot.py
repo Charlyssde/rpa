@@ -1,5 +1,6 @@
 import os
 import random
+import time
 
 from dotenv import load_dotenv
 from selenium.webdriver.support.ui import WebDriverWait
@@ -20,11 +21,18 @@ def run_rpa(term):
     search_box.send_keys(term)
     search_box.send_keys(Keys.RETURN)
     wait = WebDriverWait(driver, 10)
-    paragraph = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, ".mw-parser-output > p"))).text
+    wait.until(EC.presence_of_element_located((By.ID, "mw-content-text")))
 
-    print(paragraph)
+    paragraphs = driver.find_elements(By.CSS_SELECTOR, "#mw-content-text p")
+
+    paragraph_text = ""
+    for p in paragraphs:
+        text = p.get_attribute("textContent").strip()
+        if len(text) > 30:
+            paragraph_text = text
+            break
     driver.quit()
-    response = requests.post(API_URL, json={"text": paragraph})
+    response = requests.post(API_URL, json={"text": paragraph_text})
     return response.json()
 
 
